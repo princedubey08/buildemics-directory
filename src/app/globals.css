@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :focus-visible { @apply outline outline-2 outline-offset-4 outline-spark; }
+}
+@layer components {
+  .primary, .secondary { @apply inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2 text-sm font-semibold disabled:opacity-60; }
+  .primary { @apply bg-spark text-white hover:bg-deep; }
+  .secondary { @apply border border-spark bg-white text-spark hover:bg-lavender; }
+  .text-link { @apply inline-flex min-h-11 items-center font-medium text-spark hover:underline; }
+  .field { @apply mt-1 block min-h-11 w-full rounded-lg border border-ink/40 bg-white px-3; }
+}
