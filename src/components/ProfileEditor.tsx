@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { cardSchema, maxPdfBytes, type Card, type Privacy, type Project } from "@/lib/profile";
+import { cardSchema, gradeLevels, maxPdfBytes, type Card, type Privacy, type Project } from "@/lib/profile";
 
 type Props = { initial: Card; privacy: Privacy; consent: boolean; published: boolean };
 const blankProject: Project = { title: null, description: null, link: null };
@@ -134,6 +134,12 @@ export function ProfileEditor(props: Props) {
             onChange={e => setCard({ ...card, [key]: e.target.value || null })} /> :
             <input className="field" value={card[key] ?? ""} onChange={e => setCard({ ...card, [key]: e.target.value || null })} />}
         </label>)}
+        <label>Grade level
+          <select className="field" value={card.gradeLevel}
+            onChange={e => setCard({ ...card, gradeLevel: e.target.value as Card["gradeLevel"] })}>
+            {gradeLevels.map(level => <option key={level}>{level}</option>)}
+          </select>
+        </label>
         {(["skills", "subjects", "links"] as const).map(key => <label key={key}>
           {{ skills: "Skills", subjects: "Subjects", links: "Links (full URLs)" }[key]} · one per line
           <textarea className="field py-2" rows={2} value={card[key].join("\n")}

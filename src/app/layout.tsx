@@ -20,6 +20,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-10">
         <Link href="/" className="flex min-h-11 items-center gap-2 text-xl font-bold tracking-tight"><span aria-hidden className="h-5 w-5 rotate-12 rounded-md bg-spark" />Buildemics</Link>
         <div className="flex items-center gap-4">
+          <Link href="/directory" className="text-link">Directory</Link>
           {user ? <><Link href="/dashboard" className="text-link">Dashboard</Link><form action={logout}><button className="secondary">Log out</button></form></> :
             <Link href="/login" className="text-link">Log in <span aria-hidden className="ml-2">↗</span></Link>}
         </div>

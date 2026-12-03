@@ -15,6 +15,7 @@ export default async function Dashboard() {
   }, { upsert: true, new: true }).lean();
   const card = {
     name: p.name ?? null, school: p.school ?? null, grade: p.grade ?? null,
+    gradeLevel: p.gradeLevel ?? "Other",
     headline: p.headline ?? null, about: p.about ?? null, skills: p.skills,
     subjects: p.subjects, links: p.links, projects: p.projects.map(project => ({
       title: project.title ?? null, link: project.link ?? null, description: project.description ?? null,

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+export const gradeLevels = ["6", "7", "8", "9", "10", "11", "12", "Undergraduate", "Other"] as const;
+export const gradeLevelSchema = z.enum(gradeLevels);
+
 const optionalText = (max: number) => z.string().trim().max(max).nullable();
 const url = z.url({ protocol: /^https?$/ }).max(2048);
 const tags = z.array(z.string().trim().min(1).max(80)).max(30);
@@ -9,6 +12,7 @@ export const projectsSchema = z.array(z.object({
 
 export const cardSchema = z.object({
   name: optionalText(120), school: optionalText(180), grade: optionalText(60),
+  gradeLevel: gradeLevelSchema.default("Other"),
   headline: optionalText(240), about: optionalText(3000),
   skills: tags.nullable().transform(value => value ?? []),
   subjects: tags.nullable().transform(value => value ?? []),
@@ -18,7 +22,7 @@ export const cardSchema = z.object({
 
 export const generatedProfileSchema = z.discriminatedUnion("isResume", [
   z.object({ isResume: z.literal(false) }),
-  cardSchema.extend({ isResume: z.literal(true) }),
+  cardSchema.extend({ isResume: z.literal(true), gradeLevel: gradeLevelSchema }),
 ]);
 
 export type Card = z.output<typeof cardSchema>;

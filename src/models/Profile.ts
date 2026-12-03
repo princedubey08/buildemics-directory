@@ -1,5 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
+import { gradeLevels } from "@/lib/profile";
+
 const project = new Schema({ title: String, link: String, description: String }, { _id: false });
 const schema = new Schema({
   // Sharing the user's ObjectId makes the owner key unique without a second index.
@@ -8,6 +10,7 @@ const schema = new Schema({
   consent: { type: Boolean, default: false }, published: { type: Boolean, default: false },
   isResearcher: { type: Boolean, default: false },
   name: String, school: String, grade: String, headline: String, about: String,
+  gradeLevel: { type: String, enum: gradeLevels, default: "Other" },
   skills: [String], subjects: [String], projects: [project], links: [String],
   privacy: { hideSchool: { type: Boolean, default: true }, hideEmail: { type: Boolean, default: true } },
 }, { timestamps: true });
