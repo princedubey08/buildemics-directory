@@ -28,7 +28,9 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
     </nav>
     <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-10 sm:py-16">{children}</main>
     <footer id="site-footer" data-testid="site-footer" className="bg-deep text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-5 py-8 sm:px-10"><strong>Buildemics</strong><span>Student Research Directory</span></div>
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-5 py-8 sm:px-10"><strong>Buildemics</strong><span>Student Research Directory</span>
+        <Link href="/privacy" className="inline-flex min-h-11 items-center underline focus-visible:outline-lilac">Privacy</Link>
+      </div>
     </footer>
   </body></html>;
 }

@@ -4,10 +4,11 @@ import { gradeLevels } from "@/lib/profile";
 
 const project = new Schema({ title: String, link: String, description: String }, { _id: false });
 const schema = new Schema({
-  // Sharing the user's ObjectId makes the owner key unique without a second index.
+  // Owned profiles share the user's ObjectId. Seeded profiles have no user.
   slug: { type: String },
   legacySlug: { type: String, unique: true, sparse: true },
-  email: { type: String, required: true },
+  email: { type: String, required: function () { return !this.seeded; } },
+  seeded: { type: Boolean, default: false },
   consent: { type: Boolean, default: false }, published: { type: Boolean, default: false },
   isResearcher: { type: Boolean, default: false },
   name: String, school: String, grade: String, headline: String, about: String,
