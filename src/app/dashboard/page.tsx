@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -11,7 +10,7 @@ export default async function Dashboard() {
   if (!user?.id || !user.email) redirect("/login");
   await connectDB();
   const p = await Profile.findOneAndUpdate({ _id: user.id }, {
-    $setOnInsert: { slug: randomUUID() }, $set: { email: user.email },
+    $set: { email: user.email },
   }, { upsert: true, new: true }).lean();
   const card = {
     name: p.name ?? null, school: p.school ?? null, grade: p.grade ?? null,

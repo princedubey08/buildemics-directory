@@ -2,6 +2,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { cardSchema, privacySchema } from "@/lib/profile";
+import { legacySlugPattern, slugCandidates } from "@/lib/profile-slug.mjs";
 import { Profile } from "@/models/Profile";
 
 const edits = { card: cardSchema, privacy: privacySchema };
@@ -29,10 +30,33 @@ export async function PATCH(request: Request) {
     changes = { ...input.card, privacy: input.privacy, published: publishing };
   }
   await connectDB();
-  const result = await Profile.findOneAndUpdate(
-    { _id: owner, ...(publishing ? { consent: true } : {}) },
-    { $set: changes }, { new: true, runValidators: true, projection: { consent: 1, published: 1 } }
-  ).lean();
+  const ownerFilter = { _id: owner, ...(publishing ? { consent: true } : {}) };
+  const options = { new: true, runValidators: true, projection: { consent: 1, published: 1 } };
+  if (input.action === "publish") {
+    await Profile.init();
+    const candidates = slugCandidates(input.card.name);
+    let candidate = candidates.next().value!;
+    while (true) {
+      const current = await Profile.findOne(ownerFilter, { slug: 1 }).lean();
+      if (!current) break;
+      const legacy = current.slug && legacySlugPattern.test(current.slug) ? current.slug : undefined;
+      const slugFields = !current.slug || legacy
+        ? { slug: candidate, ...(legacy ? { legacySlug: legacy } : {}) } : {};
+      try {
+        const result = await Profile.findOneAndUpdate(
+          { ...ownerFilter, slug: current.slug ?? null },
+          { $set: { ...changes, ...slugFields } }, options
+        ).lean();
+        if (result) return Response.json({ consent: result.consent, published: result.published });
+      } catch (error) {
+        if (!(error instanceof Error && "code" in error && error.code === 11000 &&
+          "keyPattern" in error && (error.keyPattern as { slug?: number }).slug)) throw error;
+        candidate = candidates.next().value!;
+      }
+    }
+    return Response.json({ error: "Refresh your dashboard and check consent before publishing." }, { status: 409 });
+  }
+  const result = await Profile.findOneAndUpdate(ownerFilter, { $set: changes }, options).lean();
   if (!result) return Response.json({ error: "Refresh your dashboard and check consent before publishing." }, { status: 409 });
   return Response.json({ consent: result.consent, published: result.published });
 }

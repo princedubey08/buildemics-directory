@@ -65,3 +65,13 @@ export async function getPublicProfile(slug: string) {
   ]);
   return profile;
 }
+
+export async function listPublicSlugs() {
+  await connectDB();
+  return Profile.find(visibility, { _id: 0, slug: 1 }).lean();
+}
+
+export async function getPublicSlugForLegacyUrl(legacySlug: string) {
+  await connectDB();
+  return Profile.findOne({ ...visibility, legacySlug }, { _id: 0, slug: 1 }).lean();
+}

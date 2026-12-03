@@ -1,0 +1,6 @@
+# Buildemics Student Directory
+
+> Buildemics pairs school students with PhD mentors for research projects. The directory lists student profiles that have opted in and are currently published.
+
+- [Student directory](/directory): Browse student research and projects.
+- [Sitemap](/sitemap.xml): Find the current public profile URLs.

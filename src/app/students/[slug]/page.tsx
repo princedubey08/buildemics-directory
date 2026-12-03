@@ -1,3 +1,7 @@
+import { cache } from "react";
+import type { Metadata } from "next";
+import { ShareProfile } from "@/components/ShareProfile";
+import { siteUrl, studentPath } from "@/lib/site-url";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ResearcherBadge } from "@/components/ResearcherBadge";
@@ -5,13 +9,42 @@ import { getPublicProfile, publicGrade, safePublicLink } from "@/lib/public-prof
 
 export const dynamic = "force-dynamic";
 
+const loadProfile = cache(getPublicProfile);
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const profile = await loadProfile((await params).slug);
+  if (!profile) return { title: "Profile not found", robots: { index: false, follow: false } };
+  const title = `${profile.name || "Student"} | Buildemics Student Directory`;
+  const description = profile.headline || profile.about?.slice(0, 160) || "Explore this student's research and projects.";
+  const path = studentPath(profile.slug);
+  const url = siteUrl(path);
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, images: [{ url: siteUrl(`${path}/opengraph-image`), width: 1200, height: 630 }] },
+  };
+}
+
 export default async function StudentPage({ params }: { params: Promise<{ slug: string }> }) {
-  const profile = await getPublicProfile((await params).slug);
+  const profile = await loadProfile((await params).slug);
   if (!profile) notFound();
   const links = (profile.links ?? []).flatMap(value => safePublicLink(value) ?? []);
   const skills = [...new Set(profile.skills ?? [])];
 
+  const url = siteUrl(studentPath(profile.slug));
+  const person = {
+    "@context": "https://schema.org", "@type": "Person", url,
+    name: profile.name || "Student",
+    description: [profile.headline || profile.about, profile.isResearcher ? "Buildemics Researcher" : null].filter(Boolean).join(" · ") || undefined,
+    affiliation: profile.school ? { "@type": "EducationalOrganization", name: profile.school } : undefined,
+    email: profile.email || undefined,
+    knowsAbout: [...new Set([...skills, ...(profile.subjects ?? [])])],
+    sameAs: links.length ? links : undefined,
+  };
+
   return <article id="profile-page" data-testid="profile-page" className="mx-auto grid max-w-3xl gap-6 break-words">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{
+      __html: JSON.stringify(person).replace(/</g, "\\u003c"),
+    }} />
     <Link href="/directory" className="text-link justify-self-start">Back to directory</Link>
     <header id="profile-header" data-testid="profile-header" className="grid gap-3 rounded-2xl bg-lavender p-6">
       <h1 className="text-4xl font-semibold tracking-tight">{profile.name || "Student"}</h1>
@@ -19,6 +52,7 @@ export default async function StudentPage({ params }: { params: Promise<{ slug: 
       {profile.headline && <p>{profile.headline}</p>}
       <p>{[profile.school, publicGrade(profile.gradeLevel)].filter(Boolean).join(" · ")}</p>
       {profile.email && <p>{profile.email}</p>}
+      <ShareProfile url={url} title={profile.name || "Buildemics student profile"} />
     </header>
     {profile.about && <section className="rounded-2xl bg-white p-6">
       <h2 className="mb-3 text-xl font-semibold">About and research</h2>
